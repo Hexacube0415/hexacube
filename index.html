@@ -1116,6 +1116,17 @@
   @media (max-width:560px){
     .tag-pill,.release-card[data-f="self"] .cover::before{top:7px;left:7px;font-size:9px;letter-spacing:.1em;padding:3px 8px;}
   }
+
+  /* ---- tab bar always matches the floating top bar: same width, centred,
+     tabs wrap onto extra rows when they do not fit (--navw is set by JS) ---- */
+  .subtab-head{display:flex;flex-direction:column;align-items:center;}
+  .subtab-head-top{width:var(--navw,100%);flex:none;padding:0 max(0px, calc((var(--navw,100%) - 100%) / 2));}
+  .subtab-head > .breadcrumb{align-self:center;}
+  .subnav{display:flex;flex-wrap:wrap;justify-content:center;width:var(--navw,100%);max-width:none;flex:none;overflow:visible;}
+  @media (max-width:640px){
+    .subtab-head > .breadcrumb{align-self:flex-start;}
+    .subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;}
+  }
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6314,6 +6325,16 @@
     var d=card.querySelector('.news-date'), m=d && d.textContent.trim().match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})/);
     if(m && new Date(+m[1], +m[2]-1, +m[3]) < cut) card.remove();
   });
+})();
+</script>
+<script>
+/* keep the tab bar exactly as wide as the floating top bar */
+(function(){
+  var nav=document.getElementById('main-nav'); if(!nav) return;
+  var root=document.documentElement;
+  function sync(){ root.style.setProperty('--navw', nav.getBoundingClientRect().width+'px'); }
+  sync();
+  if(window.ResizeObserver) new ResizeObserver(sync).observe(nav); else window.addEventListener('resize',sync);
 })();
 </script>
 </body>
